@@ -1,10 +1,11 @@
 print ("Login Analyzer")
-print ("Starting security analysis.....")
+print ("Starting security analysis.....\n")
 
 failed_logins = {}
 total_logs = 0
 success_count = 0
 fail_count = 0
+sus_ip_count = 0
 
 with open("sample.log", "r") as file:
     for line in file:
@@ -25,9 +26,11 @@ with open("sample.log", "r") as file:
 
 for ip, count in failed_logins.items():
         if count >= 3:
+            sus_ip_count += 1
             print(f"BRUTE FORCE ALERT | IP: {ip} | Failed Attempts: {count}")
 
 print ("\n-------LOGIN ACTIVITY SUMMARY-------")
 print (f"Total log entries: {total_logs}")
 print (f"Successful entries: {success_count}")
 print (f"Failed entries: {fail_count}")
+print (f"Suspicious IPs: {sus_ip_count}")

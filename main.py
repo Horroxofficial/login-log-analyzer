@@ -15,4 +15,6 @@ with open("sample.log", "r") as file:
                 failed_logins[ip] = 1
             print(f"FAILED LOGIN DETECTED | User: {fields[1]} | IP: {fields[2]}")  
 
-print (f"Failed login attempts by IP: {failed_logins}")
+for ip, count in failed_logins.items():
+        if count >= 3:
+            print(f"BRUTE FORCE ALERT | IP: {ip} | Failed Attempts: {count}")

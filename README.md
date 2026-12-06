@@ -7,10 +7,7 @@ logs to identify suspicious login activity.
 - Records the last timestamp of failed activity.
 - Classifies suspicious IPs as Medium or High suspicion.
 - Sorts suspicious IPs by failed attempt count.
-
-
-
-Generates an analysis_report.txt report containing login statistics and suspicious IP alerts.
+- Generates an analysis_report.txt report containing login statistics and suspicious IP alerts.
 
 ## Project Goals
 

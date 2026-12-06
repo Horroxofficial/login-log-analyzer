@@ -24,7 +24,13 @@ logs to identify suspicious login activity.
 
 ## Project Status
 
-In development.
+In Development — Core Features Implemented
+
+### Upcoming Features
+- Refactor the code using Python functions.
+- Build an interactive terminal dashboard.
+- Implement time-window-based brute-force detection.
+- Add automated testing.
 
 ## Disclaimer
 

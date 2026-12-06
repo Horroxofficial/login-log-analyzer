@@ -1,0 +1,8 @@
+======LOGIN ACTIVITY SUMMARY====== 
+Total log entries: 8 
+Valid entries: 7 
+Invalid entries: 1 
+ 
+
+======SUSPICIOUS IP REPORT======
+MEDIUM SUSPICION | IP: 192.168.1.10 | Failed Attempts: 3 | Last Timestamp: 2026-12-01 09:19:01 

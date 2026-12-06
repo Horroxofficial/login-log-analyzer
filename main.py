@@ -57,5 +57,19 @@ try:
     print (f"Failed logins: {fail_count}")
     print (f"Suspicious IPs: {sus_ip_count}")
 
+    with open("analysis_report.txt", "w") as file:
+        file.write("======LOGIN ACTIVITY SUMMARY====== \n")
+        file.write(f"Total log entries: {total_entries} \n")
+        file.write(f"Valid entries: {valid_entries} \n")
+        file.write(f"Invalid entries: {invalid_entries} \n \n")
+
+        file.write("\n======SUSPICIOUS IP REPORT======\n")
+        for ip, count in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
+            if count["count"] >= 3 and count["count"] <= 4:
+                file.write(f"MEDIUM SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
+            elif count["count"] >= 5:
+                file.write(f"HIGH SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
+
+
 except FileNotFoundError:
     print("ERROR: Log file not found")

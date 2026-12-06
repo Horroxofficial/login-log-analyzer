@@ -2,4 +2,4 @@
 __pycache__/
 *.pyc
 .env
-.txt
+analysis_report.txt

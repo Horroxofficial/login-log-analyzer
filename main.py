@@ -11,7 +11,8 @@ fail_count = 0
 sus_ip_count = 0
 
 try:
-    with open("sample.log", "r") as file:
+    filename = input("Enter log file name: ")
+    with open(filename, "r") as file:
         for line in file:
             total_entries += 1
             fields = line.strip().split(",")
@@ -28,17 +29,24 @@ try:
             if fields[3] == "FAILED":
                 fail_count += 1
                 if ip in failed_logins:
-                    failed_logins[ip] += 1
+                    failed_logins[ip]["count"] += 1
+                    failed_logins[ip]["last_timestamp"] = fields[0]
                 else:
-                    failed_logins[ip] = 1
-                print(f"FAILED LOGIN DETECTED | User: {fields[1]} | IP: {fields[2]}")
+                    failed_logins[ip] = {
+                        "count" : 1,
+                        "last_timestamp" : fields[0]
+                    }
+                # print(f"FAILED LOGIN DETECTED | User: {fields[1]} | IP: {fields[2]}")
             elif fields[3] == "SUCCESS":
                 success_count += 1  
 
-    for ip, count in failed_logins.items():
-            if count >= 3:
+    for ip, count in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
+            if count["count"] >= 3 and count["count"] <= 4:
                 sus_ip_count += 1
-                print(f"BRUTE FORCE ALERT | IP: {ip} | Failed Attempts: {count}")
+                print(f"MEDIUM SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
+            elif count["count"] >= 5:
+                sus_ip_count += 1
+                print(f"HIGH SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
 
     print ("\n-------LOGIN ACTIVITY SUMMARY-------")
     print (f"Total log entries: {total_entries}")

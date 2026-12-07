@@ -6,3 +6,6 @@ Invalid entries: 1
 
 ======SUSPICIOUS IP REPORT======
 MEDIUM SUSPICION | IP: 192.168.1.10 | Failed Attempts: 3 | Last Timestamp: 2026-12-01 09:19:01 
+LOW SUSPICION | IP: 10.0.0.5 | Failed Attempts: 2 | Last Timestamp: 2026-12-01 09:21:30 
+Failed Logins: 5 
+Successful Logins: 2 

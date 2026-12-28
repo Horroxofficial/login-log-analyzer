@@ -1,4 +1,5 @@
 .venv/
+analysis_report.txt
 __pycache__/
 *.pyc
 .env

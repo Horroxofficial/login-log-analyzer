@@ -1,8 +1,13 @@
 from datetime import datetime
 
-print ("Login Analyzer")
-print ("Starting security analysis.....\n")
-
+def is_brute_force(timestamps):
+    if len(timestamps) < 3:
+        return False
+    for i in range(len(timestamps) - 2):
+        if (timestamps[i + 2] - timestamps[i]).total_seconds() <= 300:
+            return True
+    return False
+    
 def analyze_logins(logfile) :
     failed_logins = {}
 
@@ -51,15 +56,16 @@ def analyze_logins(logfile) :
             return failed_logins, total_entries, valid_entries, invalid_entries, success_count, fail_count
     except FileNotFoundError:
         print("ERROR: Log file not found")
+        return None, 0, 0, 0, 0, 0
 
 
 def display_suspicious_ips(failed_logins):
 
     for ip, count in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
-        if count["count"] >= 3 and count["count"] <= 4:
-            print(f"MEDIUM SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
-        elif count["count"] >= 5:
+        if count["count"] >= 5 or is_brute_force(count["timestamps"]):
             print(f"HIGH SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
+        elif count["count"] >= 3 and count["count"] <= 4:
+            print(f"MEDIUM SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
         else:
             print(f"LOW SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
 
@@ -73,10 +79,10 @@ def export_report(failed_logins, total_entries, valid_entries, invalid_entries, 
     
             file.write("\n======SUSPICIOUS IP REPORT======\n")
             for ip, count in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
-                if count["count"] >= 3 and count["count"] <= 4:
-                    file.write(f"MEDIUM SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
-                elif count["count"] >= 5:
+                if count["count"] >= 5 or is_brute_force(count["timestamps"]):
                     file.write(f"HIGH SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
+                elif count["count"] >= 3 and count["count"] <= 4:
+                    file.write(f"MEDIUM SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
                 else:
                     file.write(f"LOW SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
 
@@ -86,11 +92,15 @@ def export_report(failed_logins, total_entries, valid_entries, invalid_entries, 
             
 
 def main():
+    print ("Login Analyzer")
+    print ("Starting security analysis.....\n")
+    
     failed_logins, total_entries, valid_entries, invalid_entries, success_count, fail_count = analyze_logins(input("Enter log file name: "))
 
     if failed_logins is None:
         return
     display_suspicious_ips(failed_logins)
+
 
     print("\n-------LOGIN ACTIVITY SUMMARY-------")
     print(f"Total log entries: {total_entries}")

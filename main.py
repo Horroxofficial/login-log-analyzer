@@ -1,10 +1,11 @@
 from datetime import datetime
+import argparse
 
-def is_brute_force(timestamps):
+def is_brute_force(timestamps, window_seconds):
     if len(timestamps) < 3:
         return False
     for i in range(len(timestamps) - 2):
-        if (timestamps[i + 2] - timestamps[i]).total_seconds() <= 300:
+        if (timestamps[i + 2] - timestamps[i]).total_seconds() <= window_seconds:
             return True
     return False
     
@@ -58,21 +59,21 @@ def analyze_logins(logfile) :
         print("ERROR: Log file not found")
         return None, 0, 0, 0, 0, 0
 
-def get_suspicion_level(data):
-    if data["count"] >= 5 or is_brute_force(data["timestamps"]):
+def get_suspicion_level(data, window_seconds):
+    if data["count"] >= 5 or is_brute_force(data["timestamps"], window_seconds):
         return "HIGH SUSPICION"
     elif data["count"] >= 3 and data["count"] <= 4:
         return "MEDIUM SUSPICION"
     else:
         return "LOW SUSPICION"
 
-def display_suspicious_ips(failed_logins):
+def display_suspicious_ips(failed_logins, window_seconds):
     for ip, data in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
-        level = get_suspicion_level(data)
+        level = get_suspicion_level(data, window_seconds)
         print(f"{level} | IP: {ip} | Failed Attempts: {data['count']} | Last Timestamp: {data['last_timestamp']}")
 
 
-def export_report(failed_logins, total_entries, valid_entries, invalid_entries, success_count, fail_count):
+def export_report(failed_logins, total_entries, valid_entries, invalid_entries, success_count, fail_count, window_seconds):
     with open("analysis_report.txt", "w") as file:
         file.write("======LOGIN ACTIVITY SUMMARY======\n")
         file.write(f"Total log entries: {total_entries}\n")
@@ -81,7 +82,7 @@ def export_report(failed_logins, total_entries, valid_entries, invalid_entries, 
 
         file.write("======SUSPICIOUS IP REPORT======\n")
         for ip, data in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
-            level = get_suspicion_level(data)
+            level = get_suspicion_level(data, window_seconds)
             file.write(f"{level} | IP: {ip} | Failed Attempts: {data['count']} | Last Timestamp: {data['last_timestamp']}\n")
 
         file.write(f"Failed Logins: {fail_count}\n")
@@ -92,12 +93,17 @@ def export_report(failed_logins, total_entries, valid_entries, invalid_entries, 
 def main():
     print ("Login Analyzer")
     print ("Starting security analysis.....\n")
+
+    parser = argparse.ArgumentParser(description="Analyze authentication logs and detect brute-force bursts.")
+    parser.add_argument("logfile", help="Path to the login log file")
+    parser.add_argument("--window", type=int, default=300, help="Time window in seconds for brute-force detection (default: 300)")
+    args = parser.parse_args()
     
-    failed_logins, total_entries, valid_entries, invalid_entries, success_count, fail_count = analyze_logins(input("Enter log file name: "))
+    failed_logins, total_entries, valid_entries, invalid_entries, success_count, fail_count = analyze_logins(args.logfile)
 
     if failed_logins is None:
         return
-    display_suspicious_ips(failed_logins)
+    display_suspicious_ips(failed_logins, args.window)
 
 
     print("\n-------LOGIN ACTIVITY SUMMARY-------")
@@ -114,7 +120,8 @@ def main():
     valid_entries,
     invalid_entries,
     success_count,
-    fail_count
+    fail_count,
+    args.window
     )
     
 

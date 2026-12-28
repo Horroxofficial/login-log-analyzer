@@ -1,4 +1,3 @@
-
 # Login Log Analyzer
 
 A Python cybersecurity tool that parses authentication logs, flags suspicious IP addresses, detects time-window brute-force bursts, and exports a summary report.
@@ -22,24 +21,27 @@ A Python cybersecurity tool that parses authentication logs, flags suspicious IP
 
 
 2. Run the analyzer:
-    py main.py
+```powershell
+py main.py
 
-
+```
 
 
 3. Enter the log file name when prompted (e.g., `sample.log`).
 
 ## Sample Log Format
 
-
+```csv
 2026-12-01 09:15:22,alice,192.168.1.10,FAILED
 2026-12-01 09:16:03,bob,192.168.1.11,SUCCESS
 2026-12-01 09:17:44,alice,192.168.1.10,FAILED
 2026-12-01 09:19:01,alice,192.168.1.10,FAILED
 
+```
 
 ## Example Output
 
+```text
 WARNING: Invalid log entry
 HIGH SUSPICION | IP: 192.168.1.10 | Failed Attempts: 3 | Last Timestamp: 2026-12-01 09:19:01
 LOW SUSPICION | IP: 10.0.0.5 | Failed Attempts: 2 | Last Timestamp: 2026-12-01 09:21:30
@@ -51,12 +53,11 @@ Invalid entries: 1
 Successful logins: 2
 Failed logins: 5
 
-
+```
 
 ## Roadmap
 
 * Add command-line arguments (`argparse`) so users can pass the log file and custom thresholds (window size / max attempts) without interactive prompts
 * Add unit tests for `is_brute_force` and log parsing edge cases
 * Export structured JSON/CSV reports for SIEM ingestion
-
 

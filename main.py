@@ -58,36 +58,34 @@ def analyze_logins(logfile) :
         print("ERROR: Log file not found")
         return None, 0, 0, 0, 0, 0
 
+def get_suspicion_level(data):
+    if data["count"] >= 5 or is_brute_force(data["timestamps"]):
+        return "HIGH SUSPICION"
+    elif data["count"] >= 3 and data["count"] <= 4:
+        return "MEDIUM SUSPICION"
+    else:
+        return "LOW SUSPICION"
 
 def display_suspicious_ips(failed_logins):
-
-    for ip, count in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
-        if count["count"] >= 5 or is_brute_force(count["timestamps"]):
-            print(f"HIGH SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
-        elif count["count"] >= 3 and count["count"] <= 4:
-            print(f"MEDIUM SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
-        else:
-            print(f"LOW SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']}")
+    for ip, data in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
+        level = get_suspicion_level(data)
+        print(f"{level} | IP: {ip} | Failed Attempts: {data['count']} | Last Timestamp: {data['last_timestamp']}")
 
 
 def export_report(failed_logins, total_entries, valid_entries, invalid_entries, success_count, fail_count):
     with open("analysis_report.txt", "w") as file:
-            file.write("======LOGIN ACTIVITY SUMMARY====== \n")
-            file.write(f"Total log entries: {total_entries} \n")
-            file.write(f"Valid entries: {valid_entries} \n")
-            file.write(f"Invalid entries: {invalid_entries} \n \n")
-    
-            file.write("\n======SUSPICIOUS IP REPORT======\n")
-            for ip, count in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
-                if count["count"] >= 5 or is_brute_force(count["timestamps"]):
-                    file.write(f"HIGH SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
-                elif count["count"] >= 3 and count["count"] <= 4:
-                    file.write(f"MEDIUM SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
-                else:
-                    file.write(f"LOW SUSPICION | IP: {ip} | Failed Attempts: {count['count']} | Last Timestamp: {count['last_timestamp']} \n")
+        file.write("======LOGIN ACTIVITY SUMMARY======\n")
+        file.write(f"Total log entries: {total_entries}\n")
+        file.write(f"Valid entries: {valid_entries}\n")
+        file.write(f"Invalid entries: {invalid_entries}\n\n")
 
-            file.write(f"Failed Logins: {fail_count} \n")
-            file.write(f"Successful Logins: {success_count} \n")
+        file.write("======SUSPICIOUS IP REPORT======\n")
+        for ip, data in sorted(failed_logins.items(), key=lambda item: item[1]["count"], reverse=True):
+            level = get_suspicion_level(data)
+            file.write(f"{level} | IP: {ip} | Failed Attempts: {data['count']} | Last Timestamp: {data['last_timestamp']}\n")
+
+        file.write(f"Failed Logins: {fail_count}\n")
+        file.write(f"Successful Logins: {success_count}\n")
 
             
 
